@@ -1,0 +1,28 @@
+# Dependências
+node_modules/
+
+# Builds
+dist/
+build/
+.vercel/
+
+# Variáveis de ambiente (mantém só o exemplo)
+.env
+.env.*
+!.env.example
+
+# Prisma: cliente gerado
+api/src/generated/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Testes
+coverage/
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
