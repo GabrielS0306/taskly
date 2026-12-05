@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ProjectStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(PLANNED)
+  deadline    DateTime?
+  stages      Stage[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Stage {
+  id        String    @id @default(uuid())
+  title     String
+  order     Int
+  dueDate   DateTime?
+  project   Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+  tasks     Task[]
+
+  @@index([projectId])
+}
+
+model Task {
+  id       String    @id @default(uuid())
+  title    String
+  done     Boolean   @default(false)
+  priority Priority  @default(MEDIUM)
+  dueDate  DateTime?
+  stage    Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  stageId  String
+
+  @@index([stageId])
+}
