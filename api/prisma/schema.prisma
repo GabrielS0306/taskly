@@ -49,13 +49,14 @@ model Stage {
 }
 
 model Task {
-  id       String    @id @default(uuid())
-  title    String
-  done     Boolean   @default(false)
-  priority Priority  @default(MEDIUM)
-  dueDate  DateTime?
-  stage    Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
-  stageId  String
+  id        String    @id @default(uuid())
+  title     String
+  done      Boolean   @default(false)
+  priority  Priority  @default(MEDIUM)
+  dueDate   DateTime?
+  createdAt DateTime  @default(now())
+  stage     Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  stageId   String
 
   @@index([stageId])
 }
