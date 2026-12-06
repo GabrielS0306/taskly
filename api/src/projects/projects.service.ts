@@ -1,15 +1,25 @@
 import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
 import { UpdateProjectDto } from './dto/update-project.dto.js';
 
 @Injectable()
 export class ProjectsService {
-  create(createProjectDto: CreateProjectDto) {
-    return 'This action adds a new project';
+  constructor(private readonly prisma: PrismaService) {}
+
+  create(dto: CreateProjectDto) {
+    return this.prisma.project.create({
+      data: {
+        ...dto,
+        deadline: dto.deadline ? new Date(dto.deadline) : undefined,
+      },
+    });
   }
 
   findAll() {
-    return `This action returns all projects`;
+    return this.prisma.project.findMany({
+      orderBy: { createdAt: 'desc' },
+    });
   }
 
   findOne(id: number) {
