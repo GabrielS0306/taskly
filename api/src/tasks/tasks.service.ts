@@ -1,7 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
+import { getDayStart, getDueRange, DueFilter } from '../common/dates.js';
 
 @Injectable()
 export class TasksService {
@@ -58,5 +59,36 @@ export class TasksService {
     if (!stage) {
       throw new NotFoundException(`Etapa ${stageId} não encontrada`);
     }
+  }
+
+  async findByDue(due: DueFilter, today?: string) {
+    const start = getDayStart(today);
+    
+    if (Number.isNaN(start.getTime())) {
+      throw new BadRequestException('Data inválida em "today"');
+    }
+
+    const tasks = await this.prisma.task.findMany({
+      where: {
+        done: false,
+        dueDate: getDueRange(due, start),
+      },
+      orderBy: [{ dueDate: 'asc' }, { priority: 'desc' }, { createdAt: 'asc' }],
+      include: {
+        stage: {
+          select: {
+            title: true,
+            project: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+
+    return tasks.map(({ stage, ...task }) => ({
+      ...task,
+      stageTitle: stage.title,
+      projectId: stage.project.id,
+      projectName: stage.project.name,
+    }));
   }
 }
