@@ -6,10 +6,12 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
 import { TasksService } from './tasks.service.js';
+import { FindTasksQueryDto } from './dto/find-tasks-query.dto.js';
 
 @Controller()
 export class TasksController {
@@ -41,5 +43,10 @@ export class TasksController {
   @Delete('tasks/:id')
   remove(@Param('id') id: string) {
     return this.tasksService.remove(id);
+  }
+
+  @Get('tasks')
+  findByDue(@Query() query: FindTasksQueryDto) {
+    return this.tasksService.findByDue(query.due, query.today);
   }
 }
