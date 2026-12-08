@@ -6,8 +6,10 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CreateStageDto } from './dto/create-stage.dto.js';
+import { FindMilestonesQueryDto } from './dto/find-milestones-query.dto.js';
 import { UpdateStageDto } from './dto/update-stage.dto.js';
 import { StagesService } from './stages.service.js';
 
@@ -31,6 +33,11 @@ export class StagesController {
   @Get('stages/:id')
   findOne(@Param('id') id: string) {
     return this.stagesService.findOne(id);
+  }
+
+  @Get('milestones')
+  findMilestones(@Query() query: FindMilestonesQueryDto) {
+    return this.stagesService.findMilestones(query.limit);
   }
 
   @Patch('stages/:id')
