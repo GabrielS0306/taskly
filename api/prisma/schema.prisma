@@ -25,6 +25,16 @@ enum Priority {
   URGENT
 }
 
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  projects     Project[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
 model Project {
   id          String        @id @default(uuid())
   name        String
@@ -34,6 +44,10 @@ model Project {
   stages      Stage[]
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String?
+
+  @@index([userId])
 }
 
 model Stage {
