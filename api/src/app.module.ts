@@ -5,9 +5,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { StagesModule } from './stages/stages.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
+import { AuthModule } from './auth/auth.module.js';
 
 @Module({
-  imports: [PrismaModule, ProjectsModule, StagesModule, TasksModule],
+  imports: [PrismaModule, ProjectsModule, StagesModule, TasksModule, AuthModule],
   controllers: [AppController],
   providers: [AppService],
 })
