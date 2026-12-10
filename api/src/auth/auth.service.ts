@@ -77,4 +77,17 @@ export class AuthService {
             user: { id: user.id, name: user.name, email: user.email },
         };
     }
+
+    async me(userId: string) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+            select: { id: true, name: true, email: true, createdAt: true },
+        });
+
+        if (!user) {
+            throw new UnauthorizedException('Sessão inválida');
+        }
+
+        return user;
+    }
 }
