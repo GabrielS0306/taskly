@@ -1,15 +1,19 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  getDayStart,
+  getDueRange,
+  type DueFilter,
+} from '../common/dates.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateTaskDto } from './dto/create-task.dto.js';
 import { UpdateTaskDto } from './dto/update-task.dto.js';
-import { getDayStart, getDueRange, DueFilter } from '../common/dates.js';
 
 @Injectable()
 export class TasksService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(stageId: string, dto: CreateTaskDto) {
-    await this.ensureStageExists(stageId);
+  async create(userId: string, stageId: string, dto: CreateTaskDto) {
+    await this.ensureStageOwned(userId, stageId);
     return this.prisma.task.create({
       data: {
         ...dto,
@@ -19,24 +23,26 @@ export class TasksService {
     });
   }
 
-  async findAllByStage(stageId: string) {
-    await this.ensureStageExists(stageId);
+  async findAllByStage(userId: string, stageId: string) {
+    await this.ensureStageOwned(userId, stageId);
     return this.prisma.task.findMany({
       where: { stageId },
       orderBy: { createdAt: 'asc' },
     });
   }
 
-  async findOne(id: string) {
-    const task = await this.prisma.task.findUnique({ where: { id } });
+  async findOne(userId: string, id: string) {
+    const task = await this.prisma.task.findFirst({
+      where: { id, stage: { project: { userId } } },
+    });
     if (!task) {
       throw new NotFoundException(`Tarefa ${id} não encontrada`);
     }
     return task;
   }
 
-  async update(id: string, dto: UpdateTaskDto) {
-    await this.findOne(id);
+  async update(userId: string, id: string, dto: UpdateTaskDto) {
+    await this.findOne(userId, id);
     return this.prisma.task.update({
       where: { id },
       data: {
@@ -46,24 +52,13 @@ export class TasksService {
     });
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
+  async remove(userId: string, id: string) {
+    await this.findOne(userId, id);
     return this.prisma.task.delete({ where: { id } });
   }
 
-  private async ensureStageExists(stageId: string) {
-    const stage = await this.prisma.stage.findUnique({
-      where: { id: stageId },
-      select: { id: true },
-    });
-    if (!stage) {
-      throw new NotFoundException(`Etapa ${stageId} não encontrada`);
-    }
-  }
-
-  async findByDue(due: DueFilter, today?: string) {
+  async findByDue(userId: string, due: DueFilter, today?: string) {
     const start = getDayStart(today);
-    
     if (Number.isNaN(start.getTime())) {
       throw new BadRequestException('Data inválida em "today"');
     }
@@ -72,8 +67,13 @@ export class TasksService {
       where: {
         done: false,
         dueDate: getDueRange(due, start),
+        stage: { project: { userId } },
       },
-      orderBy: [{ dueDate: 'asc' }, { priority: 'desc' }, { createdAt: 'asc' }],
+      orderBy: [
+        { dueDate: 'asc' },
+        { priority: 'desc' },
+        { createdAt: 'asc' },
+      ],
       include: {
         stage: {
           select: {
@@ -90,5 +90,15 @@ export class TasksService {
       projectId: stage.project.id,
       projectName: stage.project.name,
     }));
+  }
+
+  private async ensureStageOwned(userId: string, stageId: string) {
+    const stage = await this.prisma.stage.findFirst({
+      where: { id: stageId, project: { userId } },
+      select: { id: true },
+    });
+    if (!stage) {
+      throw new NotFoundException(`Etapa ${stageId} não encontrada`);
+    }
   }
 }
