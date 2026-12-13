@@ -33,6 +33,7 @@ model User {
   projects     Project[]
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+  passwordChangedAt DateTime?
 }
 
 model Project {

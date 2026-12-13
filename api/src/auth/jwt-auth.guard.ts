@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 
 @Injectable()
@@ -13,6 +14,7 @@ export class JwtAuthGuard implements CanActivate {
     constructor(
         private readonly jwt: JwtService,
         private readonly reflector: Reflector,
+        private readonly prisma: PrismaService,
     ) {}
 
     async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -36,16 +38,35 @@ export class JwtAuthGuard implements CanActivate {
             throw new UnauthorizedException('Token ausente');
         }
 
-        try {
-            const payload = await this.jwt.verifyAsync<{ sub: string }>(token, {
-                algorithms: ['HS256'],
-            });
+        let payload: { sub: string; iat: number };
 
-            request.user = { id: payload.sub };
+        try {
+            payload = await this.jwt.verifyAsync<{ sub: string; iat: number }>(
+                token,
+                { algorithms: ['HS256'] },
+            );
         } catch {
             throw new UnauthorizedException('Token inválido ou expirado');
         }
 
+        const user = await this.prisma.user.findUnique({
+            where: { id: payload.sub },
+            select: { passwordChangedAt: true },
+        });
+
+        if (!user) {
+            throw new UnauthorizedException('Token inválido ou expirado');
+        }
+
+        if (
+            user.passwordChangedAt &&
+            payload.iat < Math.floor(user.passwordChangedAt.getTime() / 1000)
+        ) {
+            throw new UnauthorizedException('Token inválido ou expirado');
+        }
+
+        request.user = { id: payload.sub };
+        
         return true;
     }
 }
