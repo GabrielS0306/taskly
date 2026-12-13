@@ -1,36 +1,52 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { ProjectsService } from './projects.service.js';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator.js';
 import { CreateProjectDto } from './dto/create-project.dto.js';
-import { UpdateProjectDto } from './dto/update-project.dto.js';
-import { Query } from '@nestjs/common';
 import { FindProjectsQueryDto } from './dto/find-projects-query.dto.js';
+import { UpdateProjectDto } from './dto/update-project.dto.js';
+import { ProjectsService } from './projects.service.js';
 
 @Controller('projects')
 export class ProjectsController {
   constructor(private readonly projectsService: ProjectsService) {}
 
   @Post()
-  create(@Body() createProjectDto: CreateProjectDto) {
-    return this.projectsService.create(createProjectDto);
+  create(@CurrentUser() userId: string, @Body() dto: CreateProjectDto) {
+    return this.projectsService.create(userId, dto);
   }
 
   @Get()
-  findAll(@Query() query: FindProjectsQueryDto) {
-    return this.projectsService.findAll(query.status);
+  findAll(
+    @CurrentUser() userId: string,
+    @Query() query: FindProjectsQueryDto,
+  ) {
+    return this.projectsService.findAll(userId, query.status);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.projectsService.findOne(id);
+  findOne(@CurrentUser() userId: string, @Param('id') id: string) {
+    return this.projectsService.findOne(userId, id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProjectDto: UpdateProjectDto) {
-    return this.projectsService.update(id, updateProjectDto);
+  update(
+    @CurrentUser() userId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateProjectDto,
+  ) {
+    return this.projectsService.update(userId, id, dto);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.projectsService.remove(id);
+  remove(@CurrentUser() userId: string, @Param('id') id: string) {
+    return this.projectsService.remove(userId, id);
   }
 }

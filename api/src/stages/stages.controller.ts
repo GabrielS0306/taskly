@@ -8,6 +8,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { CurrentUser } from '../auth/current-user.decorator.js';
 import { CreateStageDto } from './dto/create-stage.dto.js';
 import { FindMilestonesQueryDto } from './dto/find-milestones-query.dto.js';
 import { UpdateStageDto } from './dto/update-stage.dto.js';
@@ -19,34 +20,45 @@ export class StagesController {
 
   @Post('projects/:projectId/stages')
   create(
+    @CurrentUser() userId: string,
     @Param('projectId') projectId: string,
-    @Body() createStageDto: CreateStageDto,
+    @Body() dto: CreateStageDto,
   ) {
-    return this.stagesService.create(projectId, createStageDto);
+    return this.stagesService.create(userId, projectId, dto);
   }
 
   @Get('projects/:projectId/stages')
-  findAllByProject(@Param('projectId') projectId: string) {
-    return this.stagesService.findAllByProject(projectId);
-  }
-
-  @Get('stages/:id')
-  findOne(@Param('id') id: string) {
-    return this.stagesService.findOne(id);
+  findAllByProject(
+    @CurrentUser() userId: string,
+    @Param('projectId') projectId: string,
+  ) {
+    return this.stagesService.findAllByProject(userId, projectId);
   }
 
   @Get('milestones')
-  findMilestones(@Query() query: FindMilestonesQueryDto) {
-    return this.stagesService.findMilestones(query.limit);
+  findMilestones(
+    @CurrentUser() userId: string,
+    @Query() query: FindMilestonesQueryDto,
+  ) {
+    return this.stagesService.findMilestones(userId, query.limit);
+  }
+
+  @Get('stages/:id')
+  findOne(@CurrentUser() userId: string, @Param('id') id: string) {
+    return this.stagesService.findOne(userId, id);
   }
 
   @Patch('stages/:id')
-  update(@Param('id') id: string, @Body() updateStageDto: UpdateStageDto) {
-    return this.stagesService.update(id, updateStageDto);
+  update(
+    @CurrentUser() userId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateStageDto,
+  ) {
+    return this.stagesService.update(userId, id, dto);
   }
 
   @Delete('stages/:id')
-  remove(@Param('id') id: string) {
-    return this.stagesService.remove(id);
+  remove(@CurrentUser() userId: string, @Param('id') id: string) {
+    return this.stagesService.remove(userId, id);
   }
 }
