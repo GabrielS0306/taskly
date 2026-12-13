@@ -5,10 +5,22 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { ProjectsModule } from './projects/projects.module.js';
 import { StagesModule } from './stages/stages.module.js';
 import { TasksModule } from './tasks/tasks.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { APP_GUARD } from '@nestjs/core';
+import { minutes, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
-  imports: [PrismaModule, ProjectsModule, StagesModule, TasksModule],
+  imports: [PrismaModule, ProjectsModule, StagesModule, TasksModule, AuthModule, 
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: minutes(1), limit: 100 }],
+    }),
+  ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}
