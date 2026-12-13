@@ -6,18 +6,21 @@ import { RegisterDto } from './dto/register.dto.js';
 import { Public } from './public.decorator.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { hours, minutes, Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService) {}
 
     @Public()
+    @Throttle({ default: { limit: 5, ttl: hours(1) } })
     @Post('register')
     register(@Body() dto: RegisterDto) {
         return this.authService.register(dto);
     }
 
     @Public()
+    @Throttle({ default: { limit: 5, ttl: minutes(1) } })
     @Post('login')
     @HttpCode(200)
     login(@Body() dto: LoginDto) {
@@ -34,6 +37,7 @@ export class AuthController {
         return this.authService.updateProfile(userId, dto);
     }
 
+    @Throttle({ default: { limit: 5, ttl: minutes(15) } })
     @Patch('password')
     changePassword(
     @CurrentUser() userId: string,
