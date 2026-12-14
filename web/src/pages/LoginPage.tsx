@@ -1,12 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { login } from '../api/auth';
 import { ApiError } from '../api/client';
 import Alert from '../components/Alert';
 import AuthLayout from '../components/AuthLayout';
 import Button from '../components/Button';
 import TextField from '../components/TextField';
-import { setToken } from '../lib/token';
+import { useAuth } from '../auth/useAuth';
 import {
     normalizeEmail,
     validateEmail,
@@ -36,13 +36,16 @@ function loginErrorMessage(error: unknown): string {
 
         return error.messages[0] ?? 'Algo deu errado. Tente novamente.';
     }
+
     return 'Algo deu errado. Tente novamente.';
 }
 
 export default function LoginPage() {
-    const navigate = useNavigate();
     const location = useLocation();
-    const notice = (location.state as { notice?: string } | null)?.notice;
+    const { signIn, sessionExpired } = useAuth();
+    const notice =
+        (location.state as { notice?: string } | null)?.notice ??
+        (sessionExpired ? 'Sua sessão expirou. Entre novamente.' : undefined);
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -86,19 +89,18 @@ export default function LoginPage() {
                 password,
             });
 
-            if (!setToken(result.accessToken)) {
+            const stored = await signIn(result.accessToken);
+
+            if (!stored) {
                 setFormError(
                     'Não foi possível guardar a sessão neste navegador. Verifique se o armazenamento está liberado.',
                 );
-
-                return;
             }
-
-            navigate('/', { replace: true });
+            // Em caso de sucesso, o GuestRoute leva a pessoa para a página de destino.
         } catch (error) {
             if (error instanceof ApiError && error.status === 401) {
                 setPassword('');
-                
+
                 passwordRef.current?.focus();
             }
 
@@ -115,53 +117,62 @@ export default function LoginPage() {
             footer={
                 <>
                     Ainda não tem conta?{' '}
-
-                    <Link to="/register" className="font-medium text-brand underline">
+                    <Link
+                        to="/register"
+                        className="font-medium text-brand underline"
+                    >
                         Criar conta
                     </Link>
                 </>
             }
         >
-        <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {notice ? <Alert variant="info">{notice}</Alert> : null}
-            {formError ? <Alert>{formError}</Alert> : null}
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+                {notice ? <Alert variant="info">{notice}</Alert> : null}
+                {formError ? <Alert>{formError}</Alert> : null}
 
-            <TextField
-                ref={emailRef}
-                label="E-mail"
-                name="email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                value={email}
-                error={errors.email}
-                onChange={(event) => {
-                    setEmail(event.target.value);
+                <TextField
+                    ref={emailRef}
+                    label="E-mail"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={email}
+                    error={errors.email}
+                    onChange={(event) => {
+                        setEmail(event.target.value);
 
-                    if (submitted) setErrors(validate(event.target.value, password));
-                }}
-            />
+                        if (submitted) {
+                            setErrors(validate(event.target.value, password));
+                        }
+                    }}
+                />
 
-            <TextField
-                ref={passwordRef}
-                label="Senha"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                error={errors.password}
-                onChange={(event) => {
-                    setPassword(event.target.value);
+                <TextField
+                    ref={passwordRef}
+                    label="Senha"
+                    name="password"
+                    type="password"
+                    autoComplete="current-password"
+                    value={password}
+                    error={errors.password}
+                    onChange={(event) => {
+                        setPassword(event.target.value);
 
-                    if (submitted) setErrors(validate(email, event.target.value));
-                }}
-            />
+                        if (submitted) {
+                            setErrors(validate(email, event.target.value));
+                        }
+                    }}
+                />
 
-            <Button type="submit" loading={submitting} loadingText="Entrando...">
-                Entrar
-            </Button>
-        </form>
-        
+                <Button
+                    type="submit"
+                    loading={submitting}
+                    loadingText="Entrando..."
+                >
+                    Entrar
+                </Button>
+            </form>
         </AuthLayout>
     );
 }

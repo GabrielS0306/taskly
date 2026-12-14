@@ -1,42 +1,44 @@
+import { useAuth } from '../auth/useAuth';
 import ThemeToggle from '../components/ThemeToggle';
 
-const swatches = [
-  ['bg-app', 'app'],
-  ['bg-surface', 'surface'],
-  ['bg-brand', 'brand'],
-  ['bg-brand-soft', 'brand-soft'],
-  ['bg-success', 'success'],
-  ['bg-warning', 'warning'],
-  ['bg-danger', 'danger'],
-] as const;
+const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long' });
 
 export default function HomePage() {
+  const { user, signOut } = useAuth();
+
+  if (!user) return null;
+
   return (
     <main className="mx-auto max-w-2xl space-y-6 p-8">
-      <header className="flex items-center justify-between">
+      <header className="flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">Taskly</h1>
-        <ThemeToggle />
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={signOut}
+            className="rounded-lg border border-line bg-surface px-3 py-2 text-sm font-medium text-fg transition-colors hover:bg-brand-soft"
+          >
+            Sair
+          </button>
+        </div>
       </header>
 
       <section className="rounded-2xl border border-line bg-surface p-6">
-        <p className="font-semibold">Paleta do tema</p>
-        <p className="mb-4 text-sm text-muted">
-          Troque o tema e confira as cores.
+        <h2 className="text-lg font-semibold">Olá, {user.name}!</h2>
+        <dl className="mt-4 space-y-3 text-sm">
+          <div>
+            <dt className="text-muted">E-mail</dt>
+            <dd>{user.email}</dd>
+          </div>
+          <div>
+            <dt className="text-muted">Membro desde</dt>
+            <dd>{dateFormat.format(new Date(user.createdAt))}</dd>
+          </div>
+        </dl>
+        <p className="mt-6 text-sm text-muted">
+          Esta página é provisória e será substituída pelo dashboard.
         </p>
-        <div className="flex flex-wrap gap-3">
-          {swatches.map(([cls, name]) => (
-            <div key={name} className="text-center text-xs text-muted">
-              <div className={`${cls} h-12 w-12 rounded-xl border border-line`} />
-              {name}
-            </div>
-          ))}
-        </div>
-        <button
-          type="button"
-          className="mt-6 rounded-lg bg-brand px-4 py-2 font-medium text-brand-fg"
-        >
-          Botão principal
-        </button>
       </section>
     </main>
   );
