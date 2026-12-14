@@ -1,0 +1,53 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --app: #f5f4ff;
+  --surface: #ffffff;
+  --line: #e4e0f7;
+  --fg: #1b1740;
+  --muted: #6b6890;
+  --brand: #6d4aff;
+  --brand-soft: #ece8ff;
+  --brand-fg: #ffffff;
+  --success: #12a37a;
+  --warning: #f08a24;
+  --danger: #d13438;
+}
+
+.dark {
+  color-scheme: dark;
+  --app: #0f0d1f;
+  --surface: #181530;
+  --line: #2a2650;
+  --fg: #f3f1ff;
+  --muted: #a09dc4;
+  --brand: #8b6dff;
+  --brand-soft: #2a2358;
+  --brand-fg: #0f0d1f;
+  --success: #34d3a1;
+  --warning: #f5a14b;
+  --danger: #ff6b70;
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-app: var(--app);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-fg: var(--brand-fg);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+}
+
+@layer base {
+  body {
+    @apply bg-app text-fg antialiased;
+  }
+}
