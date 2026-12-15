@@ -4,13 +4,19 @@ export interface ProgressInfo {
     progress: number;
 }
 
+export function progressPercent(total: number, completed: number): number {
+  return total === 0 ? 0 : Math.round((completed / total) * 100);
+}
+
 export function calculateProgress(tasks: { done: boolean }[]): ProgressInfo {
     const totalTasks = tasks.length;
     const completedTasks = tasks.filter((task) => task.done).length;
-    const progress =
-        totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
 
-    return { totalTasks, completedTasks, progress };
+    return {
+        totalTasks,
+        completedTasks,
+        progress: progressPercent(totalTasks, completedTasks),
+    };
 }
 
 export function withProjectProgress<
