@@ -70,6 +70,7 @@ model Task {
   done      Boolean   @default(false)
   priority  Priority  @default(MEDIUM)
   dueDate   DateTime?
+  completedAt DateTime?
   createdAt DateTime  @default(now())
   stage     Stage     @relation(fields: [stageId], references: [id], onDelete: Cascade)
   stageId   String

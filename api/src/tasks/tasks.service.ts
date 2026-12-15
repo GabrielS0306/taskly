@@ -42,12 +42,21 @@ export class TasksService {
   }
 
   async update(userId: string, id: string, dto: UpdateTaskDto) {
-    await this.findOne(userId, id);
+    const current = await this.findOne(userId, id);
+
+    let completedAt: Date | null | undefined;
+    if (dto.done === true && !current.done) {
+      completedAt = new Date();
+    } else if (dto.done === false) {
+      completedAt = null;
+    }
+
     return this.prisma.task.update({
       where: { id },
       data: {
         ...dto,
         dueDate: dto.dueDate ? new Date(dto.dueDate) : undefined,
+        completedAt,
       },
     });
   }
