@@ -1,4 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+    buildProductivity,
+    getFetchWindow,
+    isValidTimeZone,
+    type ProductivityPeriod,
+} from '../common/productivity.js';
 import { progressPercent } from '../common/progress.js';
 import type { ProjectStatus } from '../generated/prisma/enums.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -21,7 +27,7 @@ export class DashboardService {
         ]);
 
         const projectsWith = (status: ProjectStatus) =>
-        projectGroups.find((group) => group.status === status)?._count._all ?? 0;
+            projectGroups.find((group) => group.status === status)?._count._all ?? 0;
 
         const planned = projectsWith('PLANNED');
         const inProgress = projectsWith('IN_PROGRESS');
@@ -41,5 +47,32 @@ export class DashboardService {
             },
             progress: progressPercent(totalTasks, completedTasks),
         };
+    }
+
+    async getProductivity(
+        userId: string,
+        period: ProductivityPeriod,
+        timeZone: string,
+    ) {
+        if (!isValidTimeZone(timeZone)) {
+            throw new BadRequestException('Fuso horário inválido em "timezone"');
+        }
+
+        const now = new Date();
+        const window = getFetchWindow(period, timeZone, now);
+
+        const tasks = await this.prisma.task.findMany({
+            where: {
+                completedAt: { gte: window.start, lt: window.end },
+                stage: { project: { userId } },
+            },
+            select: { completedAt: true },
+        });
+
+        const completions = tasks.flatMap((task) =>
+            task.completedAt ? [task.completedAt] : [],
+        );
+
+        return buildProductivity(completions, period, timeZone, now);
     }
 }
