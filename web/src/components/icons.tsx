@@ -47,3 +47,30 @@ export function LogoMark({ className = 'h-8 w-8' }: IconProps) {
         </svg>
     );
 }
+
+export function ListIcon({ className = 'h-5 w-5' }: IconProps) {
+    return (
+        <svg {...svgProps} className={className}>
+            <path d="M9 6h11M9 12h11M9 18h11" />
+            <path d="M4 6h.01M4 12h.01M4 18h.01" />
+        </svg>
+    );
+}
+
+export function CheckCircleIcon({ className = 'h-5 w-5' }: IconProps) {
+    return (
+        <svg {...svgProps} className={className}>
+            <circle cx="12" cy="12" r="9" />
+            <path d="M8 12.5l2.5 2.5L16 9.5" />
+        </svg>
+    );
+}
+
+export function GaugeIcon({ className = 'h-5 w-5' }: IconProps) {
+    return (
+        <svg {...svgProps} className={className}>
+            <path d="M4 17a9 9 0 1 1 16 0" />
+            <path d="M12 17l4-5" />
+        </svg>
+    );
+}
