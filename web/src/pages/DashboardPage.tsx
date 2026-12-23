@@ -1,11 +1,13 @@
 import { getSummary } from '../api/dashboard';
 import { useAuth } from '../auth/useAuth';
 import EmptySummary from '../components/dashboard/EmptySummary';
+import ProductivityCard from '../components/dashboard/ProductivityCard';
 import SummaryCards from '../components/dashboard/SummaryCards';
 import SummarySkeleton from '../components/dashboard/SummarySkeleton';
 import ErrorNotice from '../components/ErrorNotice';
 import { useFetch } from '../hooks/useFetch';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useProductivity } from '../hooks/useProductivity';
 import { formatLongDate } from '../lib/format';
 import { firstName, greetingFor } from '../lib/greeting';
 
@@ -16,6 +18,7 @@ export default function DashboardPage() {
 
   const { user } = useAuth();
   const summary = useFetch(fetchSummary);
+  const productivity = useProductivity();
 
   const now = new Date();
   const name = user ? firstName(user.name) : '';
@@ -56,6 +59,12 @@ export default function DashboardPage() {
           <SummarySkeleton />
         ) : null}
       </section>
+
+      <ProductivityCard
+        period={productivity.period}
+        onPeriodChange={productivity.setPeriod}
+        state={productivity.state}
+      />
     </div>
   );
 }
