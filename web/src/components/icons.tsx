@@ -74,3 +74,19 @@ export function GaugeIcon({ className = 'h-5 w-5' }: IconProps) {
         </svg>
     );
 }
+
+export function ArrowUpIcon({ className = 'h-4 w-4' }: IconProps) {
+    return (
+        <svg {...svgProps} className={className}>
+            <path d="M12 19V5M5 12l7-7 7 7" />
+        </svg>
+    );
+}
+
+export function ArrowDownIcon({ className = 'h-4 w-4' }: IconProps) {
+    return (
+        <svg {...svgProps} className={className}>
+            <path d="M12 5v14M19 12l-7 7-7-7" />
+        </svg>
+    );
+}
