@@ -90,3 +90,12 @@ export function ArrowDownIcon({ className = 'h-4 w-4' }: IconProps) {
         </svg>
     );
 }
+
+export function AlertIcon({ className = 'h-4 w-4' }: IconProps) {
+    return (
+        <svg {...svgProps} className={className}>
+            <path d="M12 9v4M12 17h.01" />
+            <path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+        </svg>
+    );
+}

@@ -1,17 +1,23 @@
 import { getSummary } from '../api/dashboard';
+import { getMilestones } from '../api/milestones';
 import { useAuth } from '../auth/useAuth';
 import EmptySummary from '../components/dashboard/EmptySummary';
+import MilestonesCard from '../components/dashboard/MilestonesCard';
 import ProductivityCard from '../components/dashboard/ProductivityCard';
 import SummaryCards from '../components/dashboard/SummaryCards';
 import SummarySkeleton from '../components/dashboard/SummarySkeleton';
+import TasksCard from '../components/dashboard/TasksCard';
 import ErrorNotice from '../components/ErrorNotice';
+import { useDueTasks } from '../hooks/useDueTasks';
 import { useFetch } from '../hooks/useFetch';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { useProductivity } from '../hooks/useProductivity';
+import { todayKey } from '../lib/datetime';
 import { formatLongDate } from '../lib/format';
 import { firstName, greetingFor } from '../lib/greeting';
 
 const fetchSummary = (signal: AbortSignal) => getSummary(signal);
+const fetchMilestones = (signal: AbortSignal) => getMilestones(5, signal);
 
 export default function DashboardPage() {
   usePageTitle('Dashboard');
@@ -19,8 +25,11 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const summary = useFetch(fetchSummary);
   const productivity = useProductivity();
+  const milestones = useFetch(fetchMilestones);
+  const dueTasks = useDueTasks();
 
   const now = new Date();
+  const today = todayKey(now);
   const name = user ? firstName(user.name) : '';
   const data = summary.data;
   const isEmpty =
@@ -60,10 +69,22 @@ export default function DashboardPage() {
         ) : null}
       </section>
 
-      <ProductivityCard
-        period={productivity.period}
-        onPeriodChange={productivity.setPeriod}
-        state={productivity.state}
+      <div className="grid gap-6 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <ProductivityCard
+            period={productivity.period}
+            onPeriodChange={productivity.setPeriod}
+            state={productivity.state}
+          />
+        </div>
+        <MilestonesCard state={milestones} today={today} />
+      </div>
+
+      <TasksCard
+        filter={dueTasks.filter}
+        onFilterChange={dueTasks.setFilter}
+        states={dueTasks.states}
+        today={today}
       />
     </div>
   );
