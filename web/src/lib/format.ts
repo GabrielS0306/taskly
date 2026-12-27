@@ -92,3 +92,14 @@ export function formatPeriodTitle(
 
     return `Últimos 7 dias, ${start} a ${end}`;
 }
+const shortDayMonth = new Intl.DateTimeFormat('pt-BR', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+});
+
+export function formatShortDate(dateKey: string): string {
+    return shortDayMonth
+        .format(new Date(`${dateKey}T00:00:00.000Z`))
+        .replace('.', '');
+}
