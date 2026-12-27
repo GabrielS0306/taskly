@@ -24,6 +24,7 @@ interface RequestOptions {
     method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
     body?: unknown;
     authenticated?: boolean;
+    signal?: AbortSignal;
 }
 
 function extractMessages(data: unknown, status: number): string[] {
@@ -50,11 +51,15 @@ function extractMessages(data: unknown, status: number): string[] {
     return ['Algo deu errado. Tente novamente.'];
 }
 
+export function isAbortError(error: unknown): boolean {
+    return error instanceof DOMException && error.name === 'AbortError';
+}
+
 export async function request<T>(
     path: string,
     options: RequestOptions = {},
 ): Promise<T> {
-    const { method = 'GET', body, authenticated = true } = options;
+    const { method = 'GET', body, authenticated = true, signal } = options;
 
     if (!API_URL) {
         throw new ApiError(0, [
@@ -67,6 +72,7 @@ export async function request<T>(
     if (body !== undefined) {
         headers['Content-Type'] = 'application/json';
     }
+
     if (authenticated) {
         const token = getToken();
 
@@ -82,8 +88,13 @@ export async function request<T>(
             method,
             headers,
             body: body === undefined ? undefined : JSON.stringify(body),
+            signal,
         });
-    } catch {
+    } catch (error) {
+        if (isAbortError(error)) {
+            throw error;
+        }
+
         throw new ApiError(0, [
             'Não foi possível conectar ao servidor. Tente novamente em instantes.',
         ]);
@@ -91,13 +102,16 @@ export async function request<T>(
 
     const data: unknown = await response.json().catch(() => null);
 
+    if (signal?.aborted) {
+        throw new DOMException('A requisição foi cancelada', 'AbortError');
+    }
+
     if (!response.ok) {
         if (response.status === 401 && authenticated) {
             clearToken();
-
             window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
         }
-        
+
         throw new ApiError(response.status, extractMessages(data, response.status));
     }
 
