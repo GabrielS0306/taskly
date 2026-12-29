@@ -1,6 +1,6 @@
 import type { Milestone } from '../../api/types';
 import type { FetchState } from '../../hooks/useFetch';
-import { dateKeyOf, daysBetween, relativeDayLabel } from '../../lib/calendar';
+import { dateKeyOf, relativeDayLabel } from '../../lib/calendar';
 import { formatShortDate } from '../../lib/format';
 import ErrorNotice from '../ErrorNotice';
 import { AlertIcon } from '../icons';
@@ -19,7 +19,7 @@ function MilestoneItem({
     today: string;
 }) {
     const dueKey = dateKeyOf(milestone.dueDate);
-    const overdue = daysBetween(today, dueKey) < 0;
+    const overdue = milestone.overdue;
     const relative = relativeDayLabel(dueKey, today);
 
     return (
