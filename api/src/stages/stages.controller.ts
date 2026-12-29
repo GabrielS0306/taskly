@@ -40,7 +40,7 @@ export class StagesController {
     @CurrentUser() userId: string,
     @Query() query: FindMilestonesQueryDto,
   ) {
-    return this.stagesService.findMilestones(userId, query.limit);
+    return this.stagesService.findMilestones(userId, query.limit, query.today);
   }
 
   @Get('stages/:id')

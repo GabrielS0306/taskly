@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DUE_FILTERS, getDayStart, getDueRange } from './dates.js';
+import {
+    DATE_KEY_PATTERN,
+    DUE_FILTERS,
+    getDayStart,
+    getDueRange,
+    isOverdue,
+} from './dates.js';
 
 type Range = { gte?: Date; lt?: Date };
 
@@ -74,5 +80,50 @@ describe('getDueRange', () => {
 
         expect(contains(range, '2027-01-03T12:00:00.000Z')).toBe(true);
         expect(contains(range, '2027-01-04T00:00:00.000Z')).toBe(false);
+    });
+
+    describe('DATE_KEY_PATTERN', () => {
+        it.each(['2026-12-08', '1999-01-31'])('aceita %s', (value) => {
+            expect(DATE_KEY_PATTERN.test(value)).toBe(true);
+        });
+
+        it.each([
+            '08-12-2026',
+            '2026-1-5',
+            '2026-12-08T00:00:00Z',
+            ' 2026-12-08',
+            'abc',
+            '',
+        ])('recusa "%s"', (value) => {
+            expect(DATE_KEY_PATTERN.test(value)).toBe(false);
+        });
+    });
+
+    describe('isOverdue', () => {
+        const dayStart = getDayStart('2026-12-08');
+
+        it('o prazo de ontem está atrasado', () => {
+            expect(isOverdue(new Date('2026-12-07T00:00:00.000Z'), dayStart)).toBe(true);
+        });
+
+        it('um instante antes da meia-noite de hoje ainda está atrasado', () => {
+            expect(isOverdue(new Date('2026-12-07T23:59:59.999Z'), dayStart)).toBe(true);
+        });
+
+        it('o prazo de hoje não está atrasado, só vence hoje', () => {
+            expect(isOverdue(new Date('2026-12-08T00:00:00.000Z'), dayStart)).toBe(
+                false,
+            );
+        });
+
+        it('o prazo de amanhã não está atrasado', () => {
+            expect(isOverdue(new Date('2026-12-09T00:00:00.000Z'), dayStart)).toBe(
+                false,
+            );
+        });
+
+        it('sem prazo nunca está atrasado', () => {
+            expect(isOverdue(null, dayStart)).toBe(false);
+        });
     });
 });

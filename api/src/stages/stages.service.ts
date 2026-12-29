@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { getDayStart, isOverdue } from '../common/dates.js';
 import { calculateProgress, withStageProgress } from '../common/progress.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateStageDto } from './dto/create-stage.dto.js';
@@ -63,7 +68,13 @@ export class StagesService {
     return this.prisma.stage.delete({ where: { id } });
   }
 
-  async findMilestones(userId: string, limit: number) {
+  async findMilestones(userId: string, limit: number, today?: string) {
+    const dayStart = getDayStart(today);
+
+    if (Number.isNaN(dayStart.getTime())) {
+      throw new BadRequestException('Data inválida em "today"');
+    }
+
     const stages = await this.prisma.stage.findMany({
       where: {
         project: { userId },
@@ -78,9 +89,6 @@ export class StagesService {
       },
     });
 
-    const today = new Date();
-    today.setUTCHours(0, 0, 0, 0);
-
     return stages.map((stage) => ({
       id: stage.id,
       title: stage.title,
@@ -88,7 +96,7 @@ export class StagesService {
       projectId: stage.project.id,
       projectName: stage.project.name,
       progress: calculateProgress(stage.tasks).progress,
-      overdue: stage.dueDate !== null && stage.dueDate < today,
+      overdue: isOverdue(stage.dueDate, dayStart),
     }));
   }
 

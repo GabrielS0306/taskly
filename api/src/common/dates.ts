@@ -30,3 +30,9 @@ export function getDueRange(
             return { gte: start, lt: weekEnd };
     }
 }
+
+export const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isOverdue(dueDate: Date | null, dayStart: Date): boolean {
+    return dueDate !== null && dueDate.getTime() < dayStart.getTime();
+}
